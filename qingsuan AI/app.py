@@ -1,3 +1,4 @@
+import os
 from flask import Flask, request, jsonify, render_template
 from database import db, PredictionRecord
 from model import predict
@@ -65,6 +66,8 @@ def show_records():
 # ========== 启动服务 ==========
 if __name__ == '__main__':
     print('🚀 青贮AI服务已启动！')
-    print('📍 访问地址: http://127.0.0.1:5000')
+    port = int(os.environ.get('PORT', 5000))
+    print(f'📍 访问地址: http://127.0.0.1:{port}')
     print('📱 手机访问: 将127.0.0.1换成你的局域网IP')
-    app.run(debug=True, host='0.0.0.0', port=5000)
+    app.run(debug=False, host='0.0.0.0', port=port)
+
