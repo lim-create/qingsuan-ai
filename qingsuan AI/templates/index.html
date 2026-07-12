@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+    <title>寒区青贮AI测算 · 改良复合菌剂</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        body {
+            background: linear-gradient(145deg, #f6f9fc 0%, #e9f2f7 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 1.5rem 1rem 3rem;
+        }
+        .app-container {
+            max-width: 1000px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 40px;
+            box-shadow: 0 20px 50px rgba(0, 20, 30, 0.12), 0 8px 20px rgba(0, 0, 0, 0.05);
+            padding: 2rem 1.8rem;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+        .header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.8rem;
+            gap: 0.8rem;
+        }
+        .logo-area { display: flex; align-items: center; gap: 0.75rem; }
+        .logo-icon {
+            background: #0b3b4a;
+            color: #b8e2e8;
+            width: 48px;
+            height: 48px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.7rem;
+            box-shadow: 0 6px 12px rgba(9, 50, 60, 0.2);
+        }
+        .title-group h1 { font-size: 1.6rem; font-weight: 700; color: #0a2e38; }
+        .title-group .sub {
+            font-size: 0.85rem;
+            color: #2b5f6e;
+            background: rgba(70, 130, 150, 0.08);
+            padding: 0.2rem 0.9rem;
+            border-radius: 40px;
+            display: inline-block;
+            font-weight: 500;
+        }
+        .free-badge {
+            background: #1b6d4a;
+            color: white;
+            padding: 0.5rem 1.2rem;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            box-shadow: 0 4px 8px rgba(27, 109, 74, 0.2);
+            white-space: nowrap;
+        }
+        .core-badge {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem 1.2rem;
+            background: #e0f0f5;
+            padding: 0.7rem 1.5rem;
+            border-radius: 60px;
+            margin-bottom: 2rem;
+            justify-content: center;
+            border: 1px solid #bee0e9;
+        }
+        .core-item { display: flex; align-items: center; gap: 0.5rem; font-size: 0.92rem; font-weight: 500; color: #09404f; }
+        .core-item i { color: #0f6b7a; }
+        .row-grid {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 2rem;
+        }
+        @media (max-width: 700px) {
+            .row-grid { grid-template-columns: 1fr; gap: 2rem; }
+            .app-container { padding: 1.5rem 1rem; }
+            .header { flex-direction: column; align-items: flex-start; }
+            .free-badge { align-self: flex-start; }
+        }
+        .input-panel {
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(4px);
+            border-radius: 28px;
+            padding: 1.5rem 1.2rem;
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8), 0 8px 20px rgba(0, 20, 30, 0.06);
+        }
+        .input-panel h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #0d3a46;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border-bottom: 2px dashed #bbdae5;
+            padding-bottom: 0.6rem;
+        }
+        .form-group { margin-bottom: 1.2rem; }
+        .form-group label {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 500;
+            font-size: 0.9rem;
+            color: #1a4c5b;
+            margin-bottom: 0.3rem;
+        }
+        .form-group label i { color: #2f7b8a; margin-right: 0.4rem; width: 1.2rem; }
+        .form-group select, .form-group input {
+            width: 100%;
+            padding: 0.7rem 1rem;
+            border-radius: 60px;
+            border: 1px solid #cde1e9;
+            background: white;
+            font-size: 0.95rem;
+            outline: none;
+            color: #173e4a;
+            font-weight: 500;
+        }
+        .form-group select:focus, .form-group input:focus {
+            border-color: #0f8a9e;
+            box-shadow: 0 0 0 4px rgba(15, 138, 158, 0.15);
+        }
+        .input-hint {
+            font-size: 0.7rem;
+            color: #407584;
+            margin-top: 0.2rem;
+            padding-left: 0.8rem;
+            opacity: 0.8;
+        }
+        .btn-calculate {
+            background: #0b4b5a;
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 0.9rem;
+            border-radius: 80px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.7rem;
+            margin: 1.2rem 0 0.2rem;
+            cursor: pointer;
+            box-shadow: 0 8px 18px rgba(8, 65, 80, 0.25);
+            transition: 0.2s;
+        }
+        .btn-calculate:hover {
+            background: #0d5f72;
+            transform: scale(1.01);
+            box-shadow: 0 12px 24px rgba(8, 65, 80, 0.3);
+        }
+        .btn-calculate:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .result-panel {
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(4px);
+            border-radius: 28px;
+            padding: 1.5rem 1.2rem;
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8), 0 8px 20px rgba(0, 20, 30, 0.06);
+            display: flex;
+            flex-direction: column;
+        }
+        .result-panel h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #0d3a46;
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border-bottom: 2px dashed #bbdae5;
+            padding-bottom: 0.6rem;
+        }
+        .result-grid { display: flex; flex-direction: column; gap: 0.8rem; flex: 1; }
+        .result-item {
+            background: white;
+            border-radius: 18px;
+            padding: 0.7rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #e3f0f5;
+        }
+        .result-label { font-weight: 500; color: #1f5666; display: flex; align-items: center; gap: 0.4rem; font-size: 0.9rem; }
+        .result-value {
+            font-weight: 700;
+            color: #04313e;
+            background: #e8f4f9;
+            padding: 0.2rem 0.9rem;
+            border-radius: 60px;
+            font-size: 0.95rem;
+            min-width: 70px;
+            text-align: center;
+        }
+        .risk-tag {
+            padding: 0.25rem 1rem;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            background: #e5f0e8;
+            color: #1c6d4a;
+        }
+        .risk-tag.high { background: #fde7e7; color: #b33a3a; }
+        .risk-tag.medium { background: #fff0d9; color: #b16f2a; }
+        .risk-tag.low { background: #e1f3e6; color: #1a7a4a; }
+        .trend-preview {
+            margin-top: 0.8rem;
+            background: #ffffffd0;
+            border-radius: 18px;
+            padding: 0.8rem 1rem;
+            border: 1px solid #d2e9f0;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+        }
+        .trend-preview i { color: #126c7a; font-size: 1.2rem; }
+        .trend-text { font-weight: 500; color: #073b47; }
+        .footnote {
+            font-size: 0.7rem;
+            color: #3b7484;
+            margin-top: 1.2rem;
+            text-align: center;
+            border-top: 1px solid #cae0e8;
+            padding-top: 1rem;
+            opacity: 0.8;
+        }
+        .data-driven {
+            background: #e3f2f7;
+            border-radius: 40px;
+            padding: 0.4rem 1rem;
+            display: inline-block;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #05404f;
+        }
+        .cloud-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #1b4f5e;
+            color: #d9f0f5;
+            padding: 0.15rem 1rem;
+            border-radius: 60px;
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+        .save-toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1b6d4a;
+            color: white;
+            padding: 0.8rem 2rem;
+            border-radius: 60px;
+            font-weight: 500;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+            opacity: 0;
+            transition: opacity 0.4s;
+            pointer-events: none;
+            z-index: 999;
+        }
+        .save-toast.show { opacity: 1; }
+        .footer-bar {
+            margin-top: 1.8rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1.2rem 2rem;
+            font-size: 0.8rem;
+            color: #17515f;
+            background: #d7eaf1;
+            padding: 0.6rem 1.2rem;
+            border-radius: 80px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="header">
+            <div class="logo-area">
+                <div class="logo-icon"><i class="fas fa-leaf"></i></div>
+                <div class="title-group">
+                    <h1>寒区青贮·AI测算</h1>
+                    <div class="sub"><i class="fas fa-microchip"></i> 改良低温复合菌剂 · Python 云端版</div>
+                </div>
+            </div>
+            <div class="free-badge"><i class="fas fa-globe"></i> 免费 · 数据云端保存</div>
+        </div>
+        <div class="core-badge">
+            <span class="core-item"><i class="fas fa-dna"></i> 瘤胃源复合菌剂</span>
+            <span class="core-item"><i class="fas fa-temperature-low"></i> -5℃~15℃驯化</span>
+            <span class="core-item"><i class="fas fa-chart-line"></i> 轻量化判别模型</span>
+            <span class="core-item"><i class="fas fa-database"></i> 实时数据入库</span>
+        </div>
+        <div class="row-grid">
+            <div class="input-panel">
+                <h3><i class="fas fa-pen-to-square" style="color:#0f6b7a;"></i> 青贮参数录入</h3>
+                <form id="silageForm">
+                    <div class="form-group">
+                        <label><i class="fas fa-thermometer-half"></i> 窖温 (℃) </label>
+                        <input type="number" id="temp" value="8" step="0.5" min="-10" max="25" required>
+                        <div class="input-hint">实测窖内温度，支持 -5~15℃ 低温区间</div>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-flask"></i> pH 值</label>
+                        <input type="number" id="ph" value="4.2" step="0.05" min="3.5" max="7.0" required>
+                        <div class="input-hint">青贮pH (3.8~5.5 为理想范围)</div>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-seedling"></i> 秸秆品类</label>
+                        <select id="strawType">
+                            <option value="玉米" selected>玉米秸秆</option>
+                            <option value="小麦">小麦秸秆</option>
+                            <option value="水稻">水稻秸秆</option>
+                            <option value="高粱">高粱秸秆</option>
+                            <option value="其他">其他秸秆</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-water"></i> 含水率 (%)</label>
+                        <input type="number" id="moisture" value="65" step="1" min="30" max="85" required>
+                        <div class="input-hint">推荐 60%~70%</div>
+                    </div>
+                    <button type="button" class="btn-calculate" id="calcBtn"><i class="fas fa-cloud-upload-alt"></i> 启动AI测算</button>
+                </form>
+                <div style="margin-top: 0.7rem; display: flex; gap: 0.4rem; flex-wrap: wrap;">
+                    <span class="data-driven"><i class="fas fa-database"></i> 每次测算自动入库</span>
+                    <span class="cloud-tag"><i class="fas fa-cloud"></i> Python 后端</span>
+                </div>
+            </div>
+            <div class="result-panel">
+                <h3><i class="fas fa-chart-simple" style="color:#0f6b7a;"></i> 智能预测输出</h3>
+                <div class="result-grid">
+                    <div class="result-item"><span class="result-label"><i class="fas fa-arrow-trend-up"></i> 纤维降解率</span><span class="result-value" id="degradation">--</span></div>
+                    <div class="result-item"><span class="result-label"><i class="fas fa-triangle-exclamation"></i> 霉变风险</span><span class="result-value" id="riskLevel"><span class="risk-tag">--</span></span></div>
+                    <div class="result-item"><span class="result-label"><i class="fas fa-vial"></i> 菌剂投放配比</span><span class="result-value" id="dosage">--</span></div>
+                    <div class="result-item"><span class="result-label"><i class="fas fa-clock"></i> 72h 发酵趋势</span><span class="result-value" id="trend72">--</span></div>
+                </div>
+                <div class="trend-preview">
+                    <i class="fas fa-chart-line"></i>
+                    <span class="trend-text" id="trendDesc">输入参数后，AI 将输出预判</span>
+                </div>
+                <div class="footnote">
+                    <i class="fas fa-check-circle" style="color:#1b7a5e;"></i> 低温纤维素降解率 ≥60% · 秸秆饲料化利用率 85% · 青贮损耗降低18%
+                </div>
+            </div>
+        </div>
+        <div class="footer-bar">
+            <span><i class="fas fa-mobile-screen-button"></i> 手机/电脑 免费登录</span>
+            <span><i class="fas fa-cow"></i> 养殖成本下降 8%-12%</span>
+            <span><i class="fas fa-flask"></i> 低温保护配方</span>
+            <span><i class="fas fa-robot"></i> 数据实时保存</span>
+        </div>
+    </div>
+
+    <div id="saveToast" class="save-toast"><i class="fas fa-check-circle"></i> 测算结果已保存到数据库</div>
+    <script>
+    (function() {
+        const calcBtn = document.getElementById('calcBtn');
+        const toast = document.getElementById('saveToast');
+
+        function showToast(msg) {
+            toast.textContent = msg || '✅ 测算结果已保存到数据库';
+            toast.classList.add('show');
+            clearTimeout(toast._timer);
+            toast._timer = setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+
+        function setResult(data) {
+            document.getElementById('degradation').textContent = data.degradation || '--';
+
+            let riskSpan = document.querySelector('#riskLevel .risk-tag');
+            if (!riskSpan) {
+                riskSpan = document.createElement('span');
+                riskSpan.className = 'risk-tag';
+                document.getElementById('riskLevel').innerHTML = '';
+                document.getElementById('riskLevel').appendChild(riskSpan);
+            }
+            const risk = data.risk_level || '低';
+            riskSpan.textContent = risk;
+            riskSpan.className = 'risk-tag';
+            if (risk === '高') riskSpan.classList.add('high');
+            else if (risk === '中') riskSpan.classList.add('medium');
+            else riskSpan.classList.add('low');
+
+            document.getElementById('dosage').textContent = data.dosage || '--';
+            document.getElementById('trend72').textContent = data.trend || '--';
+            document.getElementById('trendDesc').textContent = data.trend_desc || '输入参数后，AI 将输出预判';
+        }
+        async function handleCalculate() {
+    const temp = document.getElementById('temp').value;
+    const ph = document.getElementById('ph').value;
+    const straw_type = document.getElementById('strawType').value;
+    const moisture = document.getElementById('moisture').value;
+
+    if (!temp || !ph || !moisture) {
+        alert('请完整填写所有参数 (温度, pH, 含水率)');
+        return;
+    }
+
+    calcBtn.disabled = true;
+    calcBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 测算中...';
+
+    try {
+        const resp = await fetch('/api/predict', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                temp: parseFloat(temp),
+                ph: parseFloat(ph),
+                straw_type: straw_type,
+                moisture: parseFloat(moisture)
+            })
+        });
+
+        if (!resp.ok) throw new Error('服务器响应异常');
+
+        const result = await resp.json();
+        setResult(result);
+        showToast('✅ 测算完成，结果已保存到数据库');
+
+    } catch (err) {
+        alert('❌ 请求失败：' + err.message + '\n请确保 Python 后端已启动 (python app.py)');
+    } finally {
+        calcBtn.disabled = false;
+        calcBtn.innerHTML = '<i class="fas fa-cloud-upload-alt"></i> 启动AI测算';
+    }
+}
+calcBtn.addEventListener('click', handleCalculate);
+
+            window.addEventListener('load', function() {
+                setTimeout(handleCalculate, 300);
+            });
+
+        })();
+    </script>
+</body>
+</html>
